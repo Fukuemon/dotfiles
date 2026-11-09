@@ -49,9 +49,15 @@ opencode = "latest"
 
 # --- TUI ビューア / データ ---
 "aqua:ynqa/jnv" = "latest"                             # jq を対話的に書ける JSON ビューア
-"aqua:tstack/lnav" = "latest"                          # ログビューア（アプリログの調査に使う）
+# lnav: ログビューア（アプリログの調査に使う）。
+# aqua レジストリの定義は 0.14.1 の macOS 用の名前（aarch64-macos）を探さず install が失敗するため、github バックエンドを使う。
+"github:tstack/lnav" = "latest"
 "go:github.com/jorgerojas26/lazysql" = "latest"        # MySQL/PostgreSQL の TUI クライアント
 "aqua:mrjackwills/oxker" = "latest"                    # docker コンテナの TUI モニタ
+# witr: プロセスやポートが、なぜ動いているかを親プロセスや起動元まで辿って示す。
+# aqua レジストリに無いため github バックエンドを使う。
+# macOS 用は拡張子の無い生のバイナリ（witr-darwin-arm64）で、mise の自動の選択では候補に入らないため、asset_pattern で指定する。
+"github:pranshuparmar/witr" = { version = "latest", asset_pattern = "witr-darwin-arm64", bin = "witr" }
 
 # --- ホスティング CLI ---
 # gh（GitHub）は上の aqua:cli/cli。端末に固有の CLI は conf.d/local.toml（gitignore）に書く。
