@@ -106,7 +106,7 @@ go = "1.26.4"
 "aqua:golangci/golangci-lint" = "latest"
 "aqua:marp-team/marp-cli" = "latest" # Markdown → スライド
 "aqua:linebender/resvg" = "latest"   # SVG → PNG（yazi のプレビューにも使う）
-"pipx:apm-cli" = "0.32.0"
+"pipx:apm-cli" = "0.37.0"
 
 # 削除したもの（旧 mise/config.toml から引き継がなかった宣言）:
 # - aqua:neovim/neovim … devbox global 側（nix）で管理しているため二重になる
