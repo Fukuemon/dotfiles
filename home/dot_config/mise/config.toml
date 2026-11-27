@@ -68,6 +68,11 @@ glab = "latest"
 # crates.io の "rtk" は別物（Rust Type Kit）なので git ソースを直接指定する（cargo install --git 相当）。
 # git ソースは binstall 対象外でソースビルドになる。更新は tag を上げて `mise install`。
 "cargo:https://github.com/rtk-ai/rtk" = { version = "tag:v0.44.0", bin = "rtk" }
+# OpenPencil: デザインの .fig を読み書きする CLI（openpencil）と MCP サーバー（openpencil-mcp）。
+# デスクトップのアプリは Homebrew の cask（openpencil）で入れる。MCP はアプリを起動していないと繋がらない。
+# 公開 API の互換の約束がないため、版を固定する。上げるときは CLI、MCP、アプリをそろえる。
+"npm:@open-pencil/cli" = "0.17.0"
+"npm:@open-pencil/mcp" = "0.17.0"
 
 # --- Go 製の開発ツール ---
 # もともと `go install` で ~/go/bin に入れていたもの。どこにも宣言が無く新しいマシンで
