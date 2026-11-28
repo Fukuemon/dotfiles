@@ -17,3 +17,7 @@ fi
 _jetbrains_scripts="$HOME/Library/Application Support/JetBrains/Toolbox/scripts"
 [[ -d $_jetbrains_scripts ]] && export PATH="$PATH:$_jetbrains_scripts"
 unset _jetbrains_scripts
+
+
+# Added by Antigravity CLI installer
+export PATH="/Users/fuku079/.local/bin:$PATH"
