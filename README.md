@@ -38,7 +38,7 @@ home/                           chezmoi の管理対象。~ に配置される�
 ├── dot_zshrc                   → ~/.zshrc
 ├── dot_zprofile                → ~/.zprofile
 ├── dot_p10k.zsh                → ~/.p10k.zsh
-├── dot_gitconfig               → ~/.gitconfig（末尾で ~/.gitconfig.local を include）
+├── dot_gitconfig.tmpl          → ~/.gitconfig（実体のファイル。末尾で ~/.gitconfig.local を include）
 ├── dot_gitignore               → ~/.gitignore（core.excludesfile）
 ├── dot_aerospace.toml          → ~/.aerospace.toml
 ├── dot_apm/                    → ~/.apm/（apm.yml）
@@ -88,6 +88,8 @@ setup.sh                        ブートストラップ
 
 - **リポジトリのファイルを編集すれば即座に反映される。`chezmoi apply` は不要。**
 - `chezmoi apply` が必要なのは、管理するファイルが増減したときだけ。
+- 例外として、`~/.gitconfig` は symlink ではなく実体のファイルで置く。`home/dot_gitconfig.tmpl` を編集したら `chezmoi apply` を実行する。`git config --global` で書いた値は `~/.gitconfig` にだけ入り、次の `chezmoi apply` で消えるので、残す値は `home/dot_gitconfig.tmpl` か `~/.gitconfig.local` に書く。
+  - symlink のままだと、self-hosted runner の actions/checkout が一時の HOME に symlink を作り直し、`safe.directory` の行を `home/dot_gitconfig` に書き足す。
 
 ```bash
 chezmoi diff          # ~ とリポジトリの差分を見る
