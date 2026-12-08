@@ -12,6 +12,7 @@
 #   ~ 側で設定を変えたら本スクリプトを実行し、差分を commit してください。
 # - ~/.claude/settings.json は取り込みません。home/dot_claude/modify_private_settings.json が
 #   宣言したキーだけを書き換えるので、キーを変えるときはそのファイルを直接編集します。
+# - ~/.claude/CLAUDE.md は取り込みません。agent-harness の scripts/apply-global.mjs が置きます。
 # - 秘密情報・セッション状態は管理しません（下記 EXCLUDED を参照）。
 
 set -euo pipefail
@@ -20,7 +21,6 @@ DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
 # 実体をそのまま取り込むもの（マシン固有のパスを含まない）
 PLAIN_FILES=(
-  "${HOME}/.claude/CLAUDE.md"
   "${HOME}/.cursor/mcp.json"
 )
 
