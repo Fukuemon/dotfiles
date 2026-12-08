@@ -122,7 +122,7 @@ chezmoi managed       # 管理対象を一覧する
 
 設定は CLI 自身やツール（Orca、`rtk init`、herdr、plugin の導入、`/config`）も書き換える。ツールが書く値は宣言せず、ツールに任せる。
 
-- `~/.claude/settings.json` は、[modify_private_settings.json](home/dot_claude/modify_private_settings.json) に書いたキーだけを書き換える。`hooks`、`statusLine`、`permissions.allow` は宣言しない。キーを変えるときは、このファイルを直接編集する。トークンなどの秘密の値は、このファイルにも `env` にも書かない。
+- `~/.claude/settings.json` は、[modify_private_settings.json](home/dot_claude/modify_private_settings.json) に書いたキーだけを書き換える。`hooks`、`statusLine`、`permissions.allow` は宣言しない。キーを変えるときは、このファイルを直接編集する。トークンなどの秘密の値は、このファイルにも `env` にも書かず、キーチェーンに置く（[docs/secrets.md](docs/secrets.md)）。
 - `~/.cursor/mcp.json` は、symlink ではなく **`~` の実体を取り込み直す**。
 - `~/.apm/apm.yml`、`~/.claude/CLAUDE.md`、`~/.claude/output-styles/` は、chezmoi では置かない。[agent-harness](https://github.com/Fukuemon/agent-harness) の `scripts/apply-global.mjs` が置く（下記）。
 
