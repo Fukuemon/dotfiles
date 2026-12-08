@@ -293,7 +293,6 @@ files = [
 	{ name = ".gitattributes", text = "", fg = "#F26118" },
 	{ name = ".gitconfig", text = "", fg = "#F26118" },
 	{ name = ".gitignore", text = "", fg = "#F26118" },
-	{ name = ".gitlab-ci.yml", text = "", fg = "#F26118" },
 	{ name = ".gitmodules", text = "", fg = "#F26118" },
 	{ name = ".gtkrc-2.0", text = "", fg = "#898D99" },
 	{ name = ".gvimrc", text = "", fg = "#30F291" },

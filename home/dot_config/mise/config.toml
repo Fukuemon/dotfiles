@@ -61,8 +61,7 @@ opencode = "latest"
 "github:pranshuparmar/witr" = { version = "latest", asset_pattern = "witr-darwin-arm64", bin = "witr" }
 
 # --- ホスティング CLI ---
-# gh（GitHub）は上の aqua:cli/cli。GitLab 上のリポジトリは glab で操作する。
-glab = "latest"
+# gh（GitHub）は上の aqua:cli/cli。端末に固有の CLI は conf.d/local.toml（gitignore）に書く。
 
 # --- AI エージェント補助 ---
 # rtk（Rust Token Killer）: bash 出力を圧縮してエージェントの token 消費を削る CLI プロキシ。

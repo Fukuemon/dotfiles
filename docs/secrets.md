@@ -23,21 +23,26 @@ security find-generic-password -a "$USER" -s <名前> -w
 
 値が標準出力に出る。画面やログに出さないよう、ツールに渡すときは変数か環境変数に入れる。
 
-ツールの起動のときだけ環境変数に入れる関数の例:
+ツールの起動のときだけ環境変数に入れる関数の例。値は関数の `local` の変数にだけ入れ、そのツールのプロセスの環境変数として渡す。関数が終わると、シェルに値は残らない。
 
 ```zsh
 # 例: some-cli が SOME_TOKEN を読むとき
 some-cli() {
-  SOME_TOKEN=$(security find-generic-password -a "$USER" -s some-token -w) || return
-  SOME_TOKEN=$SOME_TOKEN command some-cli "$@"
+  local tok
+  tok=$(security find-generic-password -a "$USER" -s some-token -w) || return
+  SOME_TOKEN=$tok command some-cli "$@"
 }
 ```
 
 ツールがシェルの関数を通らずに起動されるとき（アプリから起動されるコーディングエージェントと、その子プロセスの MCP サーバーなど）は、ローカルファイル（`~/.config/zsh/90-local.zsh`）で、シェルの起動のときに `export` する。アプリは起動したときのシェルの環境を持つので、トークンを入れ直したらアプリを再起動する。
 
 ```zsh
-_token=$(security find-generic-password -a "$USER" -s <名前> -w 2>/dev/null) && export <環境変数>=$_token
-unset _token
+_export_token_from_keychain() {
+  local tok
+  tok=$(security find-generic-password -a "$USER" -s "$1" -w 2>/dev/null) || return 0
+  export "$2=$tok"
+}
+_export_token_from_keychain <名前> <環境変数>
 ```
 
 登録があるかだけを確かめるときは、`-w` を付けない。値は出ない。
@@ -69,10 +74,4 @@ security delete-generic-password -a "$USER" -s <名前>
 
 ## トークンの名前の一覧
 
-値はここに書かない。端末に固有で公開できないトークンは、ローカルファイルの側（`docs/local/`）の一覧に書く。
-
-| 名前（サービス名） | 環境変数 | 使うもの | 読むとき |
-| --- | --- | --- | --- |
-| `kickflow-access-token` | `KICKFLOW_ACCESS_TOKEN` | Kickflow の MCP サーバー | 例外: シェルの起動のとき（コーディングエージェントが MCP サーバーに渡す） |
-| `redmine-api-key` | `REDMINE_API_KEY` | Redmine の API を呼ぶ CLI | ツールの起動のとき |
-| `gitlab-private-token` | `GITLAB_PRIVATE_TOKEN` | GitLab の API を呼ぶ CLI とスクリプト | ツールの起動のとき |
+一覧はローカルファイルの側（`docs/local/`）にある。名前、環境変数、使うもの、読むとき（ツールの起動のときか、例外としてシェルの起動のときか）を書く。値はどちらにも書かない。
