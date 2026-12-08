@@ -74,6 +74,7 @@ setup.sh                        ブートストラップ
 | `home/dot_config/zsh/90-local.zsh` | `~/.config/zsh/90-local.zsh` | `.zshrc` が番号順に source する（90 番 = 最後）  |
 | `home/dot_config/yazi/local.lua`   | `~/.config/yazi/local.lua`   | `init.lua` が `dofile` で読み hops に追記する     |
 | `home/dot_config/worktrunk/local.toml` | `~/.config/worktrunk/config.toml` の末尾 | `config.toml.tmpl` が `chezmoi apply` のときに取り込む（worktrunk はユーザーの設定を 1 つのファイルからしか読まない） |
+| `home/dot_config/mise/conf.d/local.toml` | `~/.config/mise/conf.d/local.toml` | mise が `config.toml` に加えて `conf.d/*.toml` を読む |
 | `devbox/global-packages.local-exclude.txt` | （配置しない）       | `devbox-global-sync.sh` が読み、書いたパッケージを add 対象から外す |
 
 `.gitignore` されたファイルにも chezmoi は symlink を張る（chezmoi は git を見ない）。**管理下に置きながら push はされない**。どれも無くても壊れない（git は無い include を無視し、zsh の glob は `(N-.)`、yazi は `pcall`、worktrunk のテンプレートは `stat`）。

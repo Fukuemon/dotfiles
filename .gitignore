@@ -23,3 +23,6 @@ docs/local/
 
 # worktrunk の端末に固有の設定（[projects."..."] など）。config.toml.tmpl が取り込む
 home/dot_config/worktrunk/local.toml
+
+# mise の端末に固有のツールの宣言。mise は ~/.config/mise/conf.d/*.toml も読む
+home/dot_config/mise/conf.d/local.toml
