@@ -43,3 +43,6 @@ cpulimit
 btop
 # DB 調査で使う mysql / mysqldump クライアント（サーバは含まない）
 mysql-client
+
+# 画面仕様書の生成 SVG（PNG 内包で 1 枚 200KB 前後）を Git LFS で管理するため
+git-lfs

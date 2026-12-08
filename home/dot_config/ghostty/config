@@ -35,11 +35,11 @@ macos-titlebar-style = hidden
 window-decoration = false
 window-padding-x = 2
 window-padding-y = 2
-font-size = 12
+font-size = 16
 
 # 背景の透過。背景画像（上の background-image）とは別に、
 # ウィンドウ全体を薄く透かして後ろのウィンドウを見えるようにする。
-background-opacity = 0.9
+background-opacity = 0.6
 background-blur-radius = 20
 
 # 終了時のタブ/分割の状態を復元する
