@@ -50,6 +50,14 @@
 	helper =
 	helper = !gh auth git-credential
 
+# constraint: ~/.gitconfig は chezmoi apply で上書きするので、`git lfs install` が書く Git LFS の
+# filter は、書き込みに頼らずここで宣言する（中身は `git lfs install` が書くものと同じ）。
+[filter "lfs"]
+	process = git-lfs filter-process
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+
 # --- マシン固有の上書き -------------------------------------------------------
 # 最後に読むので、上のすべてを上書きできる（identity / 認証ヘルパーなど）。
 # ファイルが無ければ git は黙って無視するため、置いていないマシンでも壊れない。
