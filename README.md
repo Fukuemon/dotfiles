@@ -35,7 +35,7 @@ home/                           chezmoi の管理対象。~ に配置される�
 ├── .chezmoi.toml.tmpl          chezmoi 自身の設定（sourceDir / mode）を生成する
 ├── .chezmoiignore              リポジトリには置くが ~ には配らないもの
 ├── .chezmoiremove              管理をやめたファイルを ~ から削除する宣言
-├── dot_zshrc                   → ~/.zshrc
+├── dot_zshrc.tmpl              → ~/.zshrc（実体のファイル）
 ├── dot_zprofile                → ~/.zprofile
 ├── dot_p10k.zsh                → ~/.p10k.zsh
 ├── dot_gitconfig.tmpl          → ~/.gitconfig（実体のファイル。末尾で ~/.gitconfig.local を include）
@@ -51,7 +51,7 @@ home/                           chezmoi の管理対象。~ に配置される�
     ├── nvim/                     LazyVim
     ├── yazi/                     ファイルマネージャ
     ├── lazygit/config.yml        git の TUI（delta をページャに使う）
-    ├── worktrunk/config.toml     git worktree の置き場所（<repo>/.wt/<branch>）
+    ├── worktrunk/config.toml.tmpl  git worktree の置き場所（<repo>/.wt/<branch>。実体のファイル）
     ├── ghostty/                  ターミナル
     └── zellij/                   マルチプレクサ
 
@@ -73,21 +73,32 @@ setup.sh                        ブートストラップ
 | `home/dot_gitconfig.local`         | `~/.gitconfig.local`         | `~/.gitconfig` 末尾の `[include]`（最後 = 上書き可） |
 | `home/dot_config/zsh/90-local.zsh` | `~/.config/zsh/90-local.zsh` | `.zshrc` が番号順に source する（90 番 = 最後）  |
 | `home/dot_config/yazi/local.lua`   | `~/.config/yazi/local.lua`   | `init.lua` が `dofile` で読み hops に追記する     |
+| `home/dot_config/worktrunk/local.toml` | `~/.config/worktrunk/config.toml` の末尾 | `config.toml.tmpl` が `chezmoi apply` のときに取り込む（worktrunk はユーザーの設定を 1 つのファイルからしか読まない） |
 | `devbox/global-packages.local-exclude.txt` | （配置しない）       | `devbox-global-sync.sh` が読み、書いたパッケージを add 対象から外す |
 
-`.gitignore` されたファイルにも chezmoi は symlink を張る（chezmoi は git を見ない）。**管理下に置きながら push はされない**。どれも無くても壊れない（git は無い include を無視し、zsh の glob は `(N-.)`、yazi は `pcall`）。
+`.gitignore` されたファイルにも chezmoi は symlink を張る（chezmoi は git を見ない）。**管理下に置きながら push はされない**。どれも無くても壊れない（git は無い include を無視し、zsh の glob は `(N-.)`、yazi は `pcall`、worktrunk のテンプレートは `stat`）。
 
 端末固有のメモは `docs/local/`（gitignore）に置く。
+
+ローカルファイルを Git で残すときは、別の private のリポジトリに同じパスで置き、このリポジトリの同じパスへ symlink を張る。chezmoi は source の symlink を辿り、`~` には今と同じリンクを張る。
 
 ## 日常運用
 
 ### 設定を変更する
 
-`mode = "symlink"` のため、`~/.zshrc` は実体のコピーではなくリポジトリへの symlink になっている。
+`mode = "symlink"` のため、`~/.zprofile` などは実体のコピーではなくリポジトリへの symlink になっている。
 
 - **リポジトリのファイルを編集すれば即座に反映される。`chezmoi apply` は不要。**
 - `chezmoi apply` が必要なのは、管理するファイルが増減したときだけ。
-- 例外として、`~/.gitconfig` は symlink ではなく実体のファイルで置く。`home/dot_gitconfig.tmpl` を編集したら `chezmoi apply` を実行する。`git config --global` で書いた値は `~/.gitconfig` にだけ入り、次の `chezmoi apply` で消えるので、残す値は `home/dot_gitconfig.tmpl` か `~/.gitconfig.local` に書く。
+- 例外として、ツールが書き込むファイルは、`.tmpl` を付けて実体のファイルで置く。symlink のままだと、ツールの書き込みがリポジトリのファイルに入る。編集したら `chezmoi apply` を実行する。ツールが書き足した行は、次の `chezmoi apply` で消える。
+
+  | ファイル | 書き込むツール |
+  | --- | --- |
+  | `~/.gitconfig`（`home/dot_gitconfig.tmpl`） | `git config --global`、`git lfs install`、actions/checkout |
+  | `~/.zshrc`（`home/dot_zshrc.tmpl`） | ツールのインストーラー（`wt config shell install` など） |
+  | `~/.config/worktrunk/config.toml`（`home/dot_config/worktrunk/config.toml.tmpl`） | なし。`local.toml` を取り込むためにテンプレートにしている |
+
+- `~/.gitconfig` について。`home/dot_gitconfig.tmpl` を編集したら `chezmoi apply` を実行する。`git config --global` で書いた値は `~/.gitconfig` にだけ入り、次の `chezmoi apply` で消えるので、残す値は `home/dot_gitconfig.tmpl` か `~/.gitconfig.local` に書く。
   - symlink のままだと、self-hosted runner の actions/checkout が一時の HOME に symlink を作り直し、`safe.directory` の行を `home/dot_gitconfig` に書き足す。
 
 ```bash
@@ -214,7 +225,7 @@ zellij のサーバはデーモンとして動くため、ペイン内のシェ�
 
 ### 構成
 
-`dot_zshrc` には順序が意味を持つものだけを置く。順序に依存しない設定は `dot_config/zsh/` に切り出し、`.zshrc` が番号順に読み込む。
+`dot_zshrc.tmpl` には順序が意味を持つものだけを置く。順序に依存しない設定は `dot_config/zsh/` に切り出し、`.zshrc` が番号順に読み込む。
 
 | ファイル             | 内容                                  |
 | -------------------- | ------------------------------------- |
