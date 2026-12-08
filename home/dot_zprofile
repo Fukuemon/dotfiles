@@ -20,4 +20,4 @@ unset _jetbrains_scripts
 
 
 # Added by Antigravity CLI installer
-export PATH="/Users/fuku079/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
