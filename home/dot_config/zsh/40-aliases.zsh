@@ -21,7 +21,7 @@ alias cma="chezmoi apply"
 alias cmd="chezmoi diff"
 alias cme="chezmoi edit"
 alias cmcd='cd "$(chezmoi source-path)"'
-alias zshconfig='cd "$(chezmoi source-path)" && nvim dot_zshrc'
+alias zshconfig='chezmoi edit --apply ~/.zshrc'
 
 # git ブランチを fzf で選択して展開するグローバルエイリアス（例: git switch lb）
 alias -g lb='$(git branch --format="%(refname:short)" | fzf --prompt="branch> ")'

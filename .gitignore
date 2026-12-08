@@ -20,3 +20,6 @@ devbox/global-packages.local-exclude.txt
 docs/local/
 
 
+
+# worktrunk の端末に固有の設定（[projects."..."] など）。config.toml.tmpl が取り込む
+home/dot_config/worktrunk/local.toml

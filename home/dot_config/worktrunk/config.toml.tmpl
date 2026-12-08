@@ -1,9 +1,16 @@
+# chezmoi:template:left-delimiter="[[" right-delimiter="]]"
 # worktrunk のユーザー設定（dotfiles 管理）
+#
+# constraint: worktrunk の値の {{ repo_path }} は chezmoi のテンプレートの区切りと同じ形なので、
+# 1 行目で chezmoi の区切りを角括弧の 2 つ重ねに変えている
 #
 # 運用:
 # - chezmoi が `~/.config/worktrunk/config.toml` に配置する（`chezmoi apply`）
 # - 導入は mise（`github:max-sixty/worktrunk`）。シェル統合は .zshrc が eval する
 # - 設定の確認: `wt config show`
+# - chezmoi のテンプレートで、実体のファイルとして置く。worktrunk はユーザーの設定を 1 つの
+#   ファイルからしか読まないので、端末に固有の `[projects."..."]` は、同じディレクトリの
+#   local.toml（gitignore）に書き、末尾に取り込む
 #
 # 移行メモ:
 # - git-wt から移行した。git-wt の `wt.basedir = .wt`（~/.gitconfig）に相当するのが
@@ -28,3 +35,9 @@ skip-shell-integration-prompt = true
 json-schema = 2
 
 [projects]
+[[- $local := joinPath .chezmoi.sourceDir "dot_config/worktrunk/local.toml" ]]
+[[- if stat $local ]]
+
+# --- local.toml（端末に固有の設定） ---
+[[ include $local ]]
+[[- end ]]

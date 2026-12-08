@@ -74,7 +74,7 @@ devbox global add neovim sheldon yazi
 > `$ZDOTDIR/.zshrc` を探して `.zshrc` を一切読まなくなる**事故が起きました。
 > 詳細は [ADR 000002](adr/000002-zsh-startup-and-chezmoi.md)。
 
-`home/dot_zshrc` では devbox コマンドを呼ばず、nix プロファイルの `bin` を PATH に足し、
+`home/dot_zshrc.tmpl` では devbox コマンドを呼ばず、nix プロファイルの `bin` を PATH に足し、
 nix 製バイナリが必要とする数個の変数だけを直接設定しています。
 
 ```zsh
