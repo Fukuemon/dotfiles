@@ -41,8 +41,7 @@ home/                           chezmoi の管理対象。~ に配置される�
 ├── dot_gitconfig.tmpl          → ~/.gitconfig（実体のファイル。末尾で ~/.gitconfig.local を include）
 ├── dot_gitignore               → ~/.gitignore（core.excludesfile）
 ├── dot_aerospace.toml          → ~/.aerospace.toml
-├── dot_apm/                    → ~/.apm/（apm.yml）
-├── dot_claude/                 → ~/.claude/（CLAUDE.md / settings.json の宣言したキー / output-styles）
+├── dot_claude/                 → ~/.claude/（settings.json の宣言したキー）
 ├── dot_cursor/                 → ~/.cursor/（mcp.json）
 └── dot_config/                 → ~/.config/
     ├── zsh/                      .zshrc から切り出した設定と自作関数
@@ -110,42 +109,54 @@ chezmoi managed       # 管理対象を一覧する
 
 ### AI CLI の設定（Claude Code / Codex CLI / Cursor）
 
-設定は CLI 自身やツール（Orca / `rtk init` / plugin 導入 / `/config`）も書き換える。ツールが書く値は宣言せず、ツールに任せる。
+設定は CLI 自身やツール（Orca、`rtk init`、herdr、plugin の導入、`/config`）も書き換える。ツールが書く値は宣言せず、ツールに任せる。
 
-- `~/.claude/settings.json` は、[modify_private_settings.json](home/dot_claude/modify_private_settings.json) に書いたキーだけを書き換える。`hooks`、`statusLine`、`permissions.allow` は宣言しない。キーを変えるときは、このファイルを直接編集する。
-- `~/.claude/CLAUDE.md` と `~/.cursor/mcp.json` は、symlink ではなく **`~` の実体を取り込み直す**。
+- `~/.claude/settings.json` は、[modify_private_settings.json](home/dot_claude/modify_private_settings.json) に書いたキーだけを書き換える。`hooks`、`statusLine`、`permissions.allow` は宣言しない。キーを変えるときは、このファイルを直接編集する。トークンなどの秘密の値は、このファイルにも `env` にも書かない。
+- `~/.cursor/mcp.json` は、symlink ではなく **`~` の実体を取り込み直す**。
+- `~/.apm/apm.yml`、`~/.claude/CLAUDE.md`、`~/.claude/output-styles/` は、chezmoi では置かない。[agent-harness](https://github.com/Fukuemon/agent-harness) の `scripts/apply-global.mjs` が置く（下記）。
 
 ```bash
-bash ./scripts/ai-config-sync.sh   # CLAUDE.md と mcp.json を取り込み直す
+bash ./scripts/ai-config-sync.sh   # mcp.json を取り込み直す
 chezmoi diff                       # 空になるのが正常
 ```
 
-| 管理する                                        | 管理しない（理由）                                                      |
-| ----------------------------------------------- | ----------------------------------------------------------------------- |
-| `~/.claude/settings.json`（宣言したキーだけ）   | `~/.codex/auth.json`・`~/.claude/.credentials.json` — 認証情報          |
-| `~/.claude/CLAUDE.md`（apm の書き出しを止める） | `~/.codex/config.toml` — `projects.<絶対パス>` の信頼リスト＝マシン状態 |
-| `~/.cursor/mcp.json`                            | `projects/` `sessions/` `history.jsonl` — セッション履歴                |
-|                                                 | `plugins/` `extensions/` — ツールが管理する実体（サイズも大きい）       |
-|                                                 | `~/.codex/hooks.json`・`~/.cursor/hooks.json`、settings.json の `hooks` と `statusLine` — Orca と rtk が書き込む |
-|                                                 | settings.json の `permissions.allow` — 承認の操作で端末ごとに溜まる     |
-| `~/.apm/apm.yml`・`~/.claude/output-styles/`    | `~/.claude/rules/`・`~/.claude/skills/`・`~/.codex/AGENTS.md` — apm が配置（下記） |
+#### 誰が書くか
 
-新しいマシンでは `mise install` で `rtk` が入り、`chezmoi apply` で上記の設定が配置される。フックは配られないので、rtk は `rtk init -g` / `--codex` / `--agent cursor` で、Orca は起動時に、それぞれ書き込む。
+| 設定 | 書くもの | 新しい端末で入れる方法 |
+| --- | --- | --- |
+| settings.json の宣言したキー | chezmoi（`modify_private_settings.json`） | `chezmoi apply` |
+| `~/.cursor/mcp.json` | chezmoi（実体を取り込み直す） | `chezmoi apply` |
+| `~/.apm/apm.yml`、`~/.claude/CLAUDE.md`、`~/.claude/output-styles/` | agent-harness の `scripts/apply-global.mjs` | `node scripts/apply-global.mjs --init`（agent-harness の main の checkout で） |
+| `~/.claude/rules/`、`~/.claude/skills/`、`~/.claude/hooks/global/`、`~/.codex/AGENTS.md` と、それを呼ぶ settings.json の `hooks` | apm（agent-harness のパッケージ global） | `apply-global.mjs` が `apm install -g` と `apm compile -g` を流す |
+| settings.json の `hooks` の `rtk hook claude`、`~/.codex/hooks.json`、`~/.cursor/hooks.json` の rtk の行 | rtk | `rtk init -g`、`rtk init -g --codex`、`rtk init -g --agent cursor` |
+| settings.json の `hooks` と `statusLine` の Orca の行、`~/.codex/hooks.json` の Orca の行 | Orca | Orca を起動すると書く |
+| settings.json の `hooks` の `SessionStart` の herdr の行 | herdr | herdr の導入のときに書く |
+| settings.json の `hooks` の `Notification` と `Stop` の `osascript` の通知 | 手書き | 手で書く。どのリポジトリも持たない |
+| settings.json の `permissions.allow` | Claude Code（承認の操作） | 端末ごとに溜まる。入れない |
+| `enabledPlugins` のうち宣言していないもの、`extraKnownMarketplaces` | Claude Code（`/plugin`） | `/plugin` で入れる |
 
-#### 規約・skill・output style
+この一覧と実際がずれても、気づく仕組みは無い。新しいツールが設定を書き込むようになったら、この表に足す。
 
-global の規約、skill、output style は [agent-harness](https://github.com/Fukuemon/agent-harness) のパッケージ global が持つ。chezmoi は、それを指す `~/.apm/apm.yml` と、output style への symlink だけを置く。
+| 管理しない | 理由 |
+| --- | --- |
+| `~/.codex/auth.json`、`~/.claude/.credentials.json` | 認証情報 |
+| `~/.codex/config.toml` | `projects.<絶対パス>` の信頼リストで、端末の状態 |
+| `projects/`、`sessions/`、`history.jsonl` | セッションの履歴 |
+| `plugins/`、`extensions/` | ツールが管理する実体（サイズも大きい） |
+
+#### 規約、skill、output style
+
+global の規約、skill、output style は、agent-harness のパッケージ global が持つ。`~/.apm/apm.yml`、`~/.claude/CLAUDE.md`、output style へのリンクも、agent-harness の `scripts/apply-global.mjs` が置く。chezmoi はどれも置かない。
 
 ```bash
-ghq get Fukuemon/agent-harness   # パッケージ global を手元に置く
-chezmoi apply
-apm install -g                   # 規約を ~/.claude/rules/ に、skill を ~/.claude/skills/ と ~/.agents/skills/ に配置する
-apm compile -g                   # Codex CLI 用の ~/.codex/AGENTS.md を書き出す
+ghq get Fukuemon/agent-harness
+cd "$(ghq root)/github.com/Fukuemon/agent-harness"
+node scripts/apply-global.mjs --init   # apm.yml、CLAUDE.md、output style のリンクを置き、apm install -g と apm compile -g を流す
 ```
 
-規約と skill を直すときは agent-harness の `packages/global/` を編集する。コミットと pull のたびに、agent-harness の lefthook が `apm install -g` と `apm compile -g` を実行し直す。
+規約と skill を直すときは、agent-harness の `packages/global/` を編集する。配り直す方法は agent-harness の `packages/global/skills/fix-global-harness/SKILL.md` にある。
 
-> **注意**: 以前の構成で chezmoi が置いた `~/.codex/AGENTS.md` は、apm が手書きのファイルとして扱い、上書きしない。移行するマシンでは、`apm compile -g` の前に 1 度だけ消す。
+> **注意**: 以前の構成で chezmoi が置いた `~/.codex/AGENTS.md` は、apm が手書きのファイルとして扱い、上書きしない。移行する端末では、`apm compile -g` の前に 1 度だけ消す。
 >
 > ```bash
 > rm ~/.codex/AGENTS.md
