@@ -4,3 +4,6 @@
 .config/nvim/LICENSE
 .config/nvim/README.md
 .config/yazi/README.md
+
+# worktrunk の端末に固有の設定。~/.config/worktrunk/config.toml に取り込むので、単独では配らない
+.config/worktrunk/local.toml
