@@ -54,6 +54,7 @@ opencode = "latest"
 "github:tstack/lnav" = "latest"
 "go:github.com/jorgerojas26/lazysql" = "latest"        # MySQL/PostgreSQL の TUI クライアント
 "aqua:mrjackwills/oxker" = "latest"                    # docker コンテナの TUI モニタ
+"aqua:gcla/termshark" = "2.4.0"                        # Wireshark（tshark）の TUI フロントエンド。tshark は別途必要
 # witr: プロセスやポートが、なぜ動いているかを親プロセスや起動元まで辿って示す。
 # aqua レジストリに無いため github バックエンドを使う。
 # macOS 用は拡張子の無い生のバイナリ（witr-darwin-arm64）で、mise の自動の選択では候補に入らないため、asset_pattern で指定する。
@@ -83,9 +84,9 @@ opencode = "latest"
 "go:honnef.co/go/tools/cmd/staticcheck" = "latest"
 
 # --- 言語ランタイム ---
-node = "latest"
+node = "24.13.0"
 python = "latest"
-go = "1.26.4"
+go = "1.26.10"
 "aqua:pnpm/pnpm" = "latest"
 "aqua:astral-sh/uv" = "latest"
 "aqua:gradle/gradle" = "latest"
@@ -112,6 +113,9 @@ go = "1.26.4"
 "aqua:marp-team/marp-cli" = "latest" # Markdown → スライド
 "aqua:linebender/resvg" = "latest"   # SVG → PNG（yazi のプレビューにも使う）
 "pipx:apm-cli" = "0.37.0"
+yq = "4.53.3"
+"aqua:kubernetes/kubernetes/kubectl" = "latest"
+java = "corretto-21"
 
 # 削除したもの（旧 mise/config.toml から引き継がなかった宣言）:
 # - aqua:neovim/neovim … devbox global 側（nix）で管理しているため二重になる
