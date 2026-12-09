@@ -116,6 +116,7 @@ go = "1.26.10"
 yq = "4.53.3"
 "aqua:kubernetes/kubernetes/kubectl" = "latest"
 java = "corretto-21"
+gitleaks = "latest" # コミットと作業ツリーにシークレットが混ざっていないかを調べる
 
 # 削除したもの（旧 mise/config.toml から引き継がなかった宣言）:
 # - aqua:neovim/neovim … devbox global 側（nix）で管理しているため二重になる
